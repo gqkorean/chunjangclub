@@ -19,7 +19,7 @@
   gsap.registerPlugin(ScrollTrigger);const touchFilm=matchMedia('(max-width: 760px) and (hover: none) and (pointer: coarse)').matches;
   // Base phone timing on the stable stage height, not the changing address bar height.
   // Leave native scrolling alone; give each film scene more distance and easing.
-  const scrollDistance=()=>Math.round(totalDistance*(touchFilm?Math.max(960,stage.clientHeight*1.28):innerHeight));
+  const scrollDistance=()=>Math.round(totalDistance*(touchFilm?2*Math.max(960,stage.clientHeight*1.28):innerHeight));
   const playhead={progress:0};gsap.to(playhead,{progress:1,ease:'none',onUpdate:()=>update(playhead.progress),scrollTrigger:{trigger:stage,start:'top top',end:()=>'+='+scrollDistance(),pin:true,scrub:touchFilm?1.0:.7,invalidateOnRefresh:true}});update(0);
   stage.classList.add('film-drag');stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('a,button'))return;drag={y:e.clientY,scroll:window.scrollY};stage.classList.add('is-dragging');stage.setPointerCapture(e.pointerId)});stage.addEventListener('pointermove',e=>{if(!drag)return;window.scrollTo({top:drag.scroll+(drag.y-e.clientY),behavior:'instant'})});function stop(){drag=null;stage.classList.remove('is-dragging')}stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
  }
