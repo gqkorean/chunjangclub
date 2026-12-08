@@ -20,7 +20,7 @@
   media.style.transform=`translateY(${(1-visualProgress)*84}%) scale(${.84+.16*visualProgress})`;
   wokFraction=.28*videoProgress;seekWok();
  };
- window.renderWokCopy=value=>{if(value<0)return;stage.style.display='block';stage.style.visibility='visible';circle.style.visibility='hidden';media.style.visibility='hidden';copy.style.opacity=String(1-clamp((value-.78)/.22));copy.style.transform='translateY(0)';copy.style.color='#f5ecd9'};
+ window.renderWokCopy=value=>{if(value<0)return;stage.style.display='block';stage.style.visibility='visible';circle.style.visibility='hidden';media.style.visibility='hidden';copy.style.opacity="1";copy.style.transform='translateY(0)';copy.style.color='#f5ecd9'};
  window.renderIntroTransition(-1);
  const noodle=document.querySelector('.noodle-transition'),noodleCircle=noodle.querySelector('.noodle-circle'),noodleHeadline=noodle.querySelector('.noodle-headline'),noodleMedia=noodle.querySelector('.noodle-media'),sauce=noodleMedia.querySelector('video');let sauceFraction=0;
  function seekSauce(){if(window.filmPhotos?.show(sauce,sauceFraction,true))return;if(Number.isFinite(sauce.duration)){const t=sauceFraction*Math.max(0,sauce.duration-.06);window.setFilmVideoTime(sauce,t)}}sauce.addEventListener('loadedmetadata',seekSauce);

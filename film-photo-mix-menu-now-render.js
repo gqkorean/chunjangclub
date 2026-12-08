@@ -83,7 +83,7 @@
     if(isIntro&&i===0)loadFilmMedia(document.querySelector('.transition-media video'));
     if(isIntro&&i===2)loadFilmMedia(document.querySelector('.noodle-media video'));
    }
-   const overlay=stage.querySelector('.film-overlay');overlay.dataset.scene=isIntro?String(i):'finish';const fadeOut=(isFinal||(isIntro&&integrated&&i===6))?1:Math.min(1,(1-part)/.12);overlay.style.opacity=String(isIntro&&(i===0||i===1)?0:fadeOut);overlay.style.transform=`translateY(${-plateSlide*100}vh)`;overlay.classList.toggle('is-plate',isIntro&&i===5);
+   const overlay=stage.querySelector('.film-overlay');overlay.dataset.scene=isIntro?String(i):'finish';overlay.style.opacity=isIntro&&(i===0||i===1)?"0":"1";overlay.style.transform=`translateY(${-plateSlide*100}vh)`;overlay.classList.toggle('is-plate',isIntro&&i===5);
    const eggCut=introDistance+sceneDurations[0]+sceneDurations[1]+sceneDurations[2];
    if(isIntro&&previousDistance!==null&&previousDistance<eggCut&&distance>=eggCut&&i===4&&previousScene===3&&performance.now()-lastFlash>1220){lastFlash=performance.now();eggFlash();}
    previousDistance=distance;previousScene=i;
