@@ -1,0 +1,19 @@
+
+#menu .menu-carousel{touch-action:auto;overscroll-behavior-x:contain;overscroll-behavior-y:auto}
+#visit .visit-copy{position:absolute;left:6%;right:max(6%,34px);bottom:clamp(20px,6svh,74px);z-index:2}
+#visit .visit-copy h2{margin-top:0}
+.page-rail{position:fixed;z-index:99;top:clamp(130px,21svh,174px);bottom:clamp(57px,9svh,90px);right:0;width:26px;touch-action:none;user-select:none;cursor:ns-resize}
+.page-rail::before{content:"";position:absolute;top:0;bottom:0;right:10px;width:1px;border-radius:3px;background:rgba(255,248,225,.18);box-shadow:0 0 1px rgba(22,14,8,.20)}
+.page-rail-thumb{position:absolute;top:0;right:9px;width:3px;height:25px;border-radius:5px;background:rgba(249,237,214,.84);box-shadow:0 0 1px rgba(34,19,10,.62);transform:translateY(var(--rail-top,0px));pointer-events:none}
+.page-rail.is-dragging .page-rail-thumb,.page-rail:focus-visible .page-rail-thumb{background:#fff4dd;box-shadow:0 0 0 1px rgba(34,19,10,.48)}
+.page-rail:focus-visible{outline:2px solid #d84432;outline-offset:-2px}
+html:not(.has-page-rail) .page-rail,.page-rail[hidden]{display:none}
+@media(max-width:760px){#visit .visit-copy{bottom:clamp(22px,5svh,45px)}}
+
+
+/* Some Android in-app hosts paint their own scroll indicator at the viewport edge. */
+@media (max-width:760px), (any-pointer:coarse) {
+ html.has-page-rail,html.has-page-rail body{scrollbar-width:none}
+ html.has-page-rail::-webkit-scrollbar,html.has-page-rail body::-webkit-scrollbar{display:none;width:0;height:0}
+ .page-rail{right:2px}
+}
