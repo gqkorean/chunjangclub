@@ -2,115 +2,77 @@
  const phone=matchMedia('(max-width: 760px)').matches &&
   (matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0||new URLSearchParams(location.search).get('qa-mobile')==='1');
  if(!phone||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger||!HTMLImageElement.prototype.decode)return;
- const base='assets/film/all-photo/', sizes={'01':192,'02':190,'03':190,'04':190,'05':190,'06':190,'08':190};
- let sauceStarter=null;
- const sheets=new Map(), views=new Map(), detail=new Map(), fetching=new Set(), failures=new Set();
+ const sizes={'01':192,'02':190,'03':190,'04':190,'05':190,'06':190,'08':190};
+ const views=new Map(), detail=new Map(), fetching=new Set(), failures=new Map();
  const tailCount=document.documentElement.dataset.tailFrames==='20'?20:16; const tailMs=tailCount===20?420:350; let clock=0, frameReq=0, gesture=0, dragStart=null, trailing=null;
  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  const code=v=>v?.dataset.src?.match(/\/(\d\d)-/)?.[1];
  const exactPath=(k,i)=>'assets/film/all-photo-hq/'+k+'/'+String(i).padStart(3,'0')+'.webp';
- const decode=url=>{const img=new Image(); img.decoding='async';img.src=url;return img.decode().then(()=>img);};
- decode('assets/film/all-photo/sauce-starter-compact.webp').then(img=>{sauceStarter=img;refresh();},()=>{});
+ const posterFrame=v=>Math.round((Number(v.dataset.startFraction)||0)*(Number(v.dataset.endFrame)||sizes[code(v)]-2));
+ const decode=url=>{const img=new Image(); img.decoding='async'; img.src=url; return img.decode().then(()=>img);};
  function refresh(){if(!frameReq)frameReq=requestAnimationFrame(()=>{frameReq=0;for(const v of visible())paint(v);pump();});}
- function library(k){
-  let l=sheets.get(k);
-  if(!l){l={status:'idle',number:0,image:null};sheets.set(k,l);}
-  l.number=++clock;
-  if(l.status==='idle'){
-   l.status='loading';
-   decode(base+k+'/grid.webp').then(img=>{
-    l.image=img;l.status='ready';
-    const keep=[...sheets.values()].filter(s=>s.status==='ready').sort((a,b)=>b.number-a.number);
-    for(const sheet of keep.slice(3)){sheet.image=null;sheet.status='idle';}
-    refresh();
-   },()=>{
-    l.status='failed';
-    for(const v of views.values())if(v.k===k){
-      v.canvas.style.display='none';
-      v.video.style.visibility='';
-      window.loadFilmMedia?.(v.video);
-    }
-   });
-  }
-  return l;
- }
  function prime(video){
   const k=code(video);
-  if(!sizes[k]||library(k).status==='failed')return false;
-  if(!video.dataset.photoPoster){video.dataset.photoPoster='1';if(!video.poster)video.poster=exactPath(k,0);}
+  if(!sizes[k])return false;
+  if(!video.dataset.photoPoster){video.dataset.photoPoster='1';video.poster=exactPath(k,posterFrame(video));}
   return true;
  }
  function visible(){
   return [...views.values()].filter(v=>{
-   const p=v.canvas.parentElement;
-   return getComputedStyle(p).visibility==='visible'&&p.getBoundingClientRect().width>0;
+   const p=v.canvas.parentElement,r=p.getBoundingClientRect();
+   return r.width>0&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(p).visibility==='visible';
   }).sort((a,b)=>b.priority-a.priority);
  }
  function paint(v){
-  const l=sheets.get(v.k);
-  const lite=l.status!=='ready'&&v.k==='04'&&sauceStarter&&v.wanted<=76;
-  if(l.status!=='ready'&&!lite)return;
-  const c=v.canvas, parent=c.parentElement, h=parent.clientHeight,w=parent.clientWidth;
+  const c=v.canvas,parent=c.parentElement,h=parent.clientHeight,w=parent.clientWidth;
   if(!h||!w)return;
-  const oh=Math.min(720,Math.max(1,Math.round(h*Math.min(devicePixelRatio||1,1.5)))), ow=Math.max(1,Math.round(w/h*oh));
-  const previous=Number(c.dataset.frame);
-  if(v.paintTarget!==v.wanted){
-   if(v.paintTarget!==undefined)v.paintDirection=Math.sign(v.wanted-v.paintTarget);
-   v.paintTarget=v.wanted;
+  const oh=Math.min(720,Math.max(1,Math.round(h*Math.min(devicePixelRatio||1,1.5)))),ow=Math.max(1,Math.round(w/h*oh));
+  const previous=Number(c.dataset.frame),wanted=v.wanted;
+  if(v.paintTarget!==wanted){
+   if(v.paintTarget!==undefined)v.paintDirection=Math.sign(wanted-v.paintTarget);
+   v.paintTarget=wanted;
   }
   const direction=trailing?.v===v?trailing.dir:(v.k==='08'?v.dir:(v.paintDirection||v.dir));
   const allowed=i=>!Number.isFinite(previous)||(i-previous)*direction>=0;
-  let index=clamp(Math.round(v.wanted/2)*2,0,lite?76:Math.min(sizes[v.k]-2, Math.floor(v.end/2)*2)), src=lite?sauceStarter:l.image, high=false;
-  if(!allowed(index))index=previous;
-  if(index===previous && index%2!==0){
-   const held=detail.get(v.k+':'+index);
-   if(held){src=held;high=true;}else src=null;
-  }
-  for(const i of [v.wanted,v.wanted-v.dir,v.wanted+v.dir]){
-   if(i>v.end||!allowed(i)||Math.abs(i-v.wanted)>Math.abs(index-v.wanted))continue;
-   const key=v.k+':'+i, item=detail.get(key);
-   if(item){index=i;src=item;high=true;detail.delete(key);detail.set(key,item);break;}
-  }
-  if(trailing?.v===v){
-   const {dir,last}=trailing;
-   if((index-last)*dir<0||(index-v.wanted)*dir>0){
-    index=last;
-    const cached=detail.get(v.k+':'+index);
-    if(cached){src=cached;high=true;}
-    else if(index%2===0){src=lite?sauceStarter:l.image;high=false;}
-    else return; // Keep the pixels already displayed instead of jumping out of the tail range.
+  let index=-1,src=null;
+  // Keep the last sharp frame on a cache miss; never enlarge a low-resolution tile.
+  for(let gap=0;gap<=12&&!src;gap++){
+   for(const i of gap?gap===1?[wanted-direction,wanted+direction]:[wanted-gap*direction]:[wanted]){
+    if(i<0||i>v.end||!allowed(i)||(trailing?.v===v&&(i-wanted)*direction>0))continue;
+    const item=detail.get(v.k+':'+i);
+    if(item){index=i;src=item;break;}
    }
-   trailing.last=index;
   }
-  if(!src){c.dataset.target=String(v.wanted);return;}
-  const key=[index,high,Boolean(lite),ow,oh].join(':');
+  c.dataset.target=String(wanted);
+  if(!src)return;
+  if(trailing?.v===v)trailing.last=index;
+  const key=[index,ow,oh].join(':');
   if(v.key!==key){
    if(c.width!==ow)c.width=ow;if(c.height!==oh)c.height=oh;
-   const sw=high?src.naturalWidth:lite?108:216,sh=high?src.naturalHeight:lite?90:180;
-   const tile=index/2, x=high?0:tile%8*sw,y=high?0:Math.floor(tile/8)*sh;
+   const sw=src.naturalWidth,sh=src.naturalHeight;
    const ratio=Math.max(ow/sw,oh/sh),cw=ow/ratio,ch=oh/ratio;
-   v.ctx.drawImage(src,x+(sw-cw)/2,y+(sh-ch)/2,cw,ch,0,0,ow,oh);
-   c.dataset.frame=String(index);c.dataset.quality=high?'detail':lite?'starter':'nearby';v.key=key;
+   v.ctx.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,ow,oh);
+   c.dataset.frame=String(index);c.dataset.quality='detail';v.key=key;
   }
-  c.dataset.target=String(v.wanted);
+  const cacheKey=v.k+':'+index;detail.delete(cacheKey);detail.set(cacheKey,src);
   c.style.display='block';v.video.style.visibility='hidden';
-  if(v.k==='08'&&v.video.dataset.endFrame&&v.wanted>=v.end&&index>=v.end-1&&direction>0)window.filmMixFrameDone?.(c,v.end);
+  if(v.k==='08'&&v.video.dataset.endFrame&&wanted>=v.end&&index>=v.end-1&&direction>0)window.filmMixFrameDone?.(c,v.end);
  }
  function pump(){
   const active=visible();
-  for(const v of active){
-   if(sheets.get(v.k).status!=='ready')continue;
-   for(const offset of [0,v.dir,-v.dir,2*v.dir,-2*v.dir,3*v.dir,4*v.dir,5*v.dir,6*v.dir,7*v.dir,8*v.dir]){
-    if(fetching.size>=3)return;
-    const i=v.wanted+offset;if(i<0||i>=sizes[v.k])continue;
-    const key=v.k+':'+i;if(detail.has(key)||fetching.has(key)||failures.has(key))continue;
-    fetching.add(key);
-    decode(exactPath(v.k,i)).then(img=>{
-     detail.set(key,img);
-     while(detail.size>18)detail.delete(detail.keys().next().value);
-    },()=>failures.add(key)).finally(()=>{fetching.delete(key);refresh();});
-   }
+  function queue(v,i){
+   if(fetching.size>=4||i<0||i>v.end)return;
+   const key=v.k+':'+i;
+   if(detail.has(key)||fetching.has(key)||(failures.get(key)||0)>performance.now())return;
+   fetching.add(key);
+   decode(exactPath(v.k,i)).then(img=>{
+    failures.delete(key);detail.set(key,img);
+    while(detail.size>24)detail.delete(detail.keys().next().value);
+   },()=>{failures.set(key,performance.now()+4000);}).finally(()=>{fetching.delete(key);refresh();});
   }
+  // Reserve early requests for each visible target before fetching nearby frames.
+  for(const v of active)queue(v,v.wanted);
+  for(const offset of [1,3,-1,6,2,9,-2,4,5,7,8])for(const v of active)queue(v,v.wanted+offset*v.dir);
  }
  function show(video,progress,absolute=false){
   const k=code(video);
@@ -190,9 +152,9 @@
     const n=Math.min(count,Math.floor(count*(1-Math.pow(1-m,1.35))));
     v.wanted=start+dir*n;paint(v);if(m<1)refresh();
     if(m<1){requestAnimationFrame(step);return;}
-    const actual=Number(v.canvas.dataset.frame);
-    v.wanted=actual;v.offset={raw:v.raw,delta:actual-v.raw};
+    v.offset={raw:v.raw,delta:end-v.raw};
     trailing=null;
+    v.wanted=end;refresh();
    }
    requestAnimationFrame(step);
   });
