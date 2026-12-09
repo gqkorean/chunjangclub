@@ -58,21 +58,48 @@
   c.style.display='block';v.video.style.visibility='hidden';
   if(v.k==='08'&&v.video.dataset.endFrame&&wanted>=v.end&&index>=v.end-1&&direction>0)window.filmMixFrameDone?.(c,v.end);
  }
+ const inflight=new Map();
+ function requestFrame(v,i,kind){
+  if(i<0||i>v.end||inflight.size>=3)return;
+  const key=v.k+':'+i;
+  if(detail.has(key)||inflight.has(key)||(failures.get(key)||0)>performance.now())return;
+  const img=new Image(), job={v,i,kind,img,t:performance.now(),canceled:false};
+  inflight.set(key,job);
+  img.decoding='async';
+  img.fetchPriority=kind==='exact'?'high':kind==='lead'?'auto':'low';
+  img.src=exactPath(v.k,i);
+  img.decode().then(()=>{
+   if(job.canceled)return;
+   failures.delete(key);detail.set(key,img);
+   while(detail.size>24)detail.delete(detail.keys().next().value);
+  },()=>{if(!job.canceled)failures.set(key,performance.now()+4000);}).finally(()=>{
+   if(inflight.get(key)===job)inflight.delete(key);
+   refresh();
+  });
+ }
  function pump(){
-  const active=visible();
-  function queue(v,i){
-   if(fetching.size>=4||i<0||i>v.end)return;
-   const key=v.k+':'+i;
-   if(detail.has(key)||fetching.has(key)||(failures.get(key)||0)>performance.now())return;
-   fetching.add(key);
-   decode(exactPath(v.k,i)).then(img=>{
-    failures.delete(key);detail.set(key,img);
-    while(detail.size>24)detail.delete(detail.keys().next().value);
-   },()=>{failures.set(key,performance.now()+4000);}).finally(()=>{fetching.delete(key);refresh();});
+  const active=visible(), now=performance.now(), main=active[0];
+  if(!main)return;
+  const moving=now-(main.motionTime||0)<105, dragging=moving&&Math.abs(main.motionRate||0)>.015;
+  for(const [key,j] of inflight){
+   const movedAway=Math.abs(j.v.wanted-j.i)>24;
+   const offscene=!active.includes(j.v);
+   const obsolete=offscene||movedAway||(j.v===main&&j.kind==='near'&&dragging&&Math.abs(main.wanted-j.i)>6);
+   if(obsolete&&((offscene||j.kind==='near')||now-j.t>120)){
+    j.canceled=true;inflight.delete(key);j.img.removeAttribute('src');
+   }
   }
-  // Reserve early requests for each visible target before fetching nearby frames.
-  for(const v of active)queue(v,v.wanted);
-  for(const offset of [1,3,-1,6,2,9,-2,4,5,7,8])for(const v of active)queue(v,v.wanted+offset*v.dir);
+  requestFrame(main,main.wanted,'exact');
+  for(const v of active.slice(1))requestFrame(v,v.wanted,'exact');
+  if(dragging && inflight.size<3){
+   const lead=clamp(Math.round(Math.abs(main.motionRate)*115),3,14);
+   requestFrame(main,clamp(main.wanted+Math.sign(main.motionRate)*lead,0,main.end),'lead');
+  }
+  const offsets=dragging?[]:[1,3,5,-1,8];
+  for(const d of offsets){
+   if(inflight.size>=2)break;
+   requestFrame(main,main.wanted+d*main.dir,'near');
+  }
  }
  function show(video,progress,absolute=false){
   const k=code(video);
@@ -104,6 +131,12 @@
    const f=Math.max(0,1-Math.abs(next-o.raw)/settleSpan);
    target=clamp(next+Math.round(o.delta*f),0,end);
    if(!f)v.offset=null;
+  }
+  if(target!==v.wanted){
+   const now=performance.now(), dt=now-(v.motionTime||0), diff=target-v.wanted;
+   const rate=dt>0&&dt<180?diff/Math.max(dt,12):0;
+   v.motionRate=rate*(Math.sign(rate)===Math.sign(v.motionRate)?0.65:1)+(Math.sign(rate)===Math.sign(v.motionRate)?v.motionRate*.35:0);
+   v.motionTime=now;
   }
   v.wanted=target;v.priority=++clock;
   paint(v);refresh();
