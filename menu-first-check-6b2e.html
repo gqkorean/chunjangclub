@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,follow"><title>춘장클럽 | 메뉴 먼저 보기</title>
+<link rel="icon" href="assets/chunjang_favicon.png?v=1">
+<style>
+:root{--ink:#171715;--red:#b82b20;--cream:#f3f0e8;--line:#17171529;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:var(--ink);background:var(--cream);word-break:keep-all}
+*{box-sizing:border-box}body{margin:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}a:focus-visible,[tabindex]:focus-visible{outline:3px solid #237a66;outline-offset:4px}
+.wrap{width:min(100% - 36px,690px);margin-inline:auto}
+header{border-bottom:1px solid var(--line)}.top{min-height:61px;display:flex;align-items:center;justify-content:space-between;gap:16px}.top img{width:116px;height:40px;object-fit:contain;object-position:left center}.top nav a{min-height:44px;display:flex;align-items:center;padding:0 4px;font-size:.83rem;font-weight:800}
+.hero{margin:0 auto;border-bottom:1px solid var(--line)}.scene{background:#1b1614;position:relative;isolation:isolate}.scene>img{width:100%;height:clamp(280px,54svh,510px);object-fit:cover;object-position:center}
+.choices{padding:16px 0 19px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.choices a{min-height:53px;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 clamp(10px,3.5vw,18px);border:1px solid var(--red);font-size:clamp(.78rem,3.4vw,1rem);font-weight:850;letter-spacing:-.025em}.primary{background:var(--red);color:#fff9ef}.secondary{color:var(--red)}.choices a:active{opacity:.72}.arrow{font-family:system-ui;font-weight:600}
+.menu{padding:37px 0 43px;scroll-margin-top:13px}.label,.en{display:block;font-size:.67rem;font-weight:850;letter-spacing:.12em}.label{color:var(--red)}
+h2{font-size:clamp(2.25rem,9vw,4.5rem);line-height:.98;letter-spacing:-.075em;margin:9px 0 14px}.intro{margin:0 0 20px;font-size:.91rem;line-height:1.55}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:#ede9de;border:1px solid var(--line);min-width:0}.card img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#e5ded2}.details{padding:10px}.en{font-size:.59rem;line-height:1.25;letter-spacing:.06em}.details h3{font-size:1rem;margin:5px 0 0}.details small{display:inline-block;font-size:.68rem;color:#6a4c44;margin-top:5px}
+footer{padding:22px 0;border-top:1px solid var(--line);font-size:.8rem}footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}footer a{text-decoration:underline;text-underline-offset:3px}
+@media(min-width:720px){.scene>img{object-position:center 45%;max-width:1120px;margin-inline:auto}.choices{gap:12px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.top{min-height:69px}}
+</style></head><body id="top">
+<header><div class="top wrap">
+<a href="#top" aria-label="춘장클럽 첫 화면"><img src="assets/chunjangclub_logo_header.png" width="116" height="40" alt="춘장클럽"></a>
+<nav aria-label="주요 메뉴"><a href="#menu">메뉴 보기</a></nav></div></header>
+<main><section class="hero" aria-label="춘장클럽">
+<div class="scene"><img id="hero-media" src="assets/film/all-photo-hq/01/000.webp" width="864" height="720" fetchpriority="high" alt="춘장클럽 매장 입구"></div>
+<div class="choices wrap">
+<a class="primary" href="#menu">메뉴 보기 <span class="arrow" aria-hidden="true">↓</span></a>
+<a class="secondary" href="./">조리 과정 보기 <span class="arrow" aria-hidden="true">↗</span></a>
+</div></section>
+<section class="menu wrap" id="menu" tabindex="-1" aria-labelledby="menu-title"><span class="label">THE CHUNJANG CLUB MENU</span>
+<h2 id="menu-title">A good meal,<br>made fresh.</h2><p class="intro">깊게 볶고, 따뜻하게 담아내는 춘장클럽의 한 그릇.</p>
+<div class="cards"><article class="card"><img src="assets/menu-noodles-preview17.webp" alt="볶음면" width="720" height="720" loading="lazy" decoding="async"><div class="details"><span class="en">STIR-FRIED NOODLES</span><h3>볶음면</h3><small>준비 중</small></div></article>
+<article class="card"><img src="assets/menu-mapo-preview17.webp" alt="마파두부" width="720" height="720" loading="lazy" decoding="async"><div class="details"><span class="en">MAPO TOFU</span><h3>마파두부</h3></div></article>
+<article class="card"><img src="assets/menu-sweet-sour-preview17.webp" alt="탕수육" width="720" height="720" loading="lazy" decoding="async"><div class="details"><span class="en">SWEET &amp; SOUR PORK</span><h3>탕수육</h3></div></article>
+<article class="card"><img src="assets/menu-eggplant-preview17.webp" alt="가지튀김" width="720" height="720" loading="lazy" decoding="async"><div class="details"><span class="en">FRIED EGGPLANT</span><h3>가지튀김</h3><small>준비 중</small></div></article>
+<article class="card"><img src="assets/menu-sichuan-preview17.webp" alt="사천탕수육" width="720" height="720" loading="lazy" decoding="async"><div class="details"><span class="en">SICHUAN SWEET &amp; SOUR PORK</span><h3>사천탕수육</h3><small>준비 중</small></div></article>
+<article class="card"><img src="assets/menu-shrimp-preview17.webp" alt="크림새우" width="720" height="720" loading="lazy" decoding="async"><div class="details"><span class="en">CREAM SHRIMP</span><h3>크림새우</h3><small>준비 중</small></div></article></div></section></main>
+<footer><div class="wrap"><span>맛있는 한 그릇이 있는 곳, 춘장클럽.</span><a href="#top">맨 위로 ↑</a></div></footer>
+</body></html>
