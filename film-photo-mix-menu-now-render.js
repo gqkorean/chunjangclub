@@ -69,6 +69,8 @@
   const weights=compact?[.77,.92,.68,.96*eggTravel,.64]:[1,1,1,eggTravel,1];
   const noodleLength=155;
   const sceneDurations=[.72*clipTime,noodleLength/63,.76*clipTime*(97/143), .82*clipTime*(142/154)*.90,clipTime*(136/188)].map((d,i)=>d*weights[i]);
+  // Extend the egg scene in proportion to its extra ending frames.
+  sceneDurations[3]*=134/118;
   if(desktopCuts){sceneDurations[1]*=1.3;sceneDurations[2]*=1+cutExtension;sceneDurations[3]*=1+cutExtension;}
   const noodleSpan=(.24*clipTime)/(.78*(noodleLength/63));
   const plateClipEnd=introDistance+sceneDurations.reduce((a,b)=>a+b,0),plateSlideLength=.095;
