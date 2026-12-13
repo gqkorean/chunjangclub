@@ -116,7 +116,7 @@
    }
    return p;
   }
-  let previousDistance=null,previousScene=-1,lastFlash=-Infinity,desktopMixForward=-Infinity;
+  let previousDistance=null,previousScene=-1,lastSauceFlash=-Infinity,lastFlash=-Infinity,desktopMixForward=-Infinity;
   const logoStart=.90;
   function update(p){lastProgress=p;const n=layers.length,distance=Math.max(0,Math.min(totalDistance-.00001,p*totalDistance));let i,part,transitionProgress=-1,finalProgress=-1,ingredientProgress=-1,plateSlide=0;if(isIntro&&integrated&&distance>=mixStart){i=6;part=Math.min(1,(distance-mixStart)/finishDuration)}else if(isIntro&&distance>=filmEnd){i=5;part=1;plateSlide=1;ingredientProgress=(distance-filmEnd)/ingredientDistance}else if(isIntro&&distance>=plateClipEnd){i=5;part=1;plateSlide=(distance-plateClipEnd)/plateSlideLength;ingredientProgress=0}else if(isIntro&&distance<introDistance){i=0;part=Math.min(1,distance/(entrance+.395*wokTransitionDistance));if(distance>=entrance)transitionProgress=Math.min(1,(distance-entrance)/wokTransitionDistance)}else if(isFinal&&distance<finalDistance){i=0;part=0;finalProgress=distance/finalDistance}else{if(isIntro){let remaining=distance-introDistance;i=1;while(i<Math.min(n-1,5)&&remaining>=sceneDurations[i-1]){remaining-=sceneDurations[i-1];i++}part=Math.min(1,remaining/sceneDurations[i-1])}else{const scaled=(distance-finalDistance)/(isFinal?finishDuration:3.5);i=Math.min(n-1,Math.floor(scaled));part=scaled-i}}if(i!==active){active=i;heading.textContent=titles[i];description.textContent=subtitles[i];kicker.textContent=i+startNumber===0?'WELCOME TO CHUNJANG CLUB':isFinal?'':'A BOWL IN THE MAKING';number.textContent=String(i+startNumber+1).padStart(2,'0');}
    // Begin loading desktop noodle frames while the wok transition is visible.
@@ -129,6 +129,9 @@
     if(isIntro&&i===2)loadFilmMedia(document.querySelector('.noodle-media video'));
    }
    const overlay=stage.querySelector('.film-overlay');overlay.dataset.scene=isIntro?String(i):'finish';const fadeProgress=Math.min(1,part/(isIntro&&i===3?.22:.09)),fadeIn=(i===0&&startNumber===0)?1:(isIntro&&i===3?fadeProgress*fadeProgress*(3-2*fadeProgress):fadeProgress),fadeOut=(isFinal||(isIntro&&integrated&&i===6))?1:Math.min(1,(1-part)/.12);overlay.style.opacity=String(isIntro&&(i===0||i===1)?0:Math.max(0,Math.min(fadeIn,fadeOut)));overlay.style.transform=`translateY(calc(${(1-fadeIn)*18}px - ${plateSlide*100}vh))`;overlay.classList.toggle('is-plate',isIntro&&i===5);
+   // Use the same gentle flash for the sauce cut as the following egg cut.
+   const sauceCut=introDistance+sceneDurations[0]+sceneDurations[1];
+   if(isIntro&&previousDistance!==null&&previousDistance<sauceCut&&distance>=sauceCut&&i===3&&previousScene===2&&performance.now()-lastSauceFlash>1220){lastSauceFlash=performance.now();eggFlash();}
    const eggCut=introDistance+sceneDurations[0]+sceneDurations[1]+sceneDurations[2];
    if(isIntro&&previousDistance!==null&&previousDistance<eggCut&&distance>=eggCut&&i===4&&previousScene===3&&performance.now()-lastFlash>1220){lastFlash=performance.now();eggFlash();}
    previousDistance=distance;previousScene=i;
