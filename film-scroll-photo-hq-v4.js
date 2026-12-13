@@ -14,7 +14,7 @@
  function prime(video){
   const k=code(video);
   if(!sizes[k])return false;
-  if(!video.dataset.photoPoster){video.dataset.photoPoster='1';video.poster=exactPath(k,posterFrame(video));}
+  if(!video.dataset.photoPoster){video.dataset.photoPoster='1';video.poster=exactPath(k,posterFrame(video));if(k==='03')requestFrame({k,end:155,from:'02'},0,'next');}
   return true;
  }
  function visible(){
@@ -49,9 +49,10 @@
   const key=[index,ow,oh].join(':');
   if(v.key!==key){
    if(c.width!==ow)c.width=ow;if(c.height!==oh)c.height=oh;
-   const sw=src.naturalWidth,sh=src.naturalHeight;
+   const atlas=v.k==='03',sw=src.naturalWidth/(atlas?4:1),sh=src.naturalHeight/(atlas?4:1),cell=index%16;
    const ratio=Math.max(ow/sw,oh/sh),cw=ow/ratio,ch=oh/ratio;
-   v.ctx.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,ow,oh);
+   const sx=atlas?(cell%4)*sw:0,sy=atlas?Math.floor(cell/4)*sh:0;
+   v.ctx.drawImage(src,sx+(sw-cw)/2,sy+(sh-ch)/2,cw,ch,0,0,ow,oh);
    c.dataset.frame=String(index);c.dataset.quality='detail';v.key=key;
   }
   const cacheKey=v.k+':'+index;detail.delete(cacheKey);detail.set(cacheKey,src);
@@ -61,17 +62,23 @@
  const inflight=new Map();
  function requestFrame(v,i,kind){
   if(i<0||i>v.end||inflight.size>=3)return;
-  const key=v.k+':'+i;
-  if(detail.has(key)||inflight.has(key)||(failures.get(key)||0)>performance.now())return;
+  const frameKey=v.k+':'+i,sheet=v.k==='03'?Math.floor(i/16):null;
+  const key=sheet===null?frameKey:v.k+':sheet:'+sheet;
+  if(detail.has(frameKey)||inflight.has(key)||(failures.get(key)||0)>performance.now())return;
   const img=new Image(), job={v,i,kind,img,t:performance.now(),canceled:false};
   inflight.set(key,job);
   img.decoding='async';
   img.fetchPriority=kind==='exact'?'high':kind==='lead'?'auto':'low';
-  img.src=exactPath(v.k,i);
+  img.src=sheet===null?exactPath(v.k,i):'assets/film/noodle-atlas/mobile/'+String(sheet+1).padStart(2,'0')+'.webp';
   img.decode().then(()=>{
    if(job.canceled)return;
-   failures.delete(key);detail.set(key,img);
-   while(detail.size>32)detail.delete(detail.keys().next().value);
+   failures.delete(key);
+   if(sheet===null)detail.set(frameKey,img);
+   else for(let frame=sheet*16;frame<Math.min(190,sheet*16+16);frame++)detail.set(v.k+':'+frame,img);
+   while(detail.size>32){
+    const oldest=detail.values().next().value;
+    for(const [cachedKey,cachedImage] of detail)if(cachedImage===oldest)detail.delete(cachedKey);
+   }
   },()=>{if(!job.canceled)failures.set(key,performance.now()+4000);}).finally(()=>{
    if(inflight.get(key)===job)inflight.delete(key);
    refresh();
