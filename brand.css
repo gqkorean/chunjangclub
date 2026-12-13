@@ -132,7 +132,7 @@ html,body{overflow-x:clip}.ingredient-plate{filter:drop-shadow(0 14px 18px rgba(
 .film-overlay p,.transition-copy p,.visit p{margin:0;line-height:1.5}
 .visit .visit-note{margin-top:2px}
 .transition-copy h2,.film-overlay[data-scene="1"] .film-title{color:#e02114}
-.film-overlay[data-scene="3"] .film-title{color:#3b1d11}
+.film-overlay[data-scene="3"] .film-title{color:var(--ivory);text-shadow:0 2px 16px rgba(0,0,0,.72)}
 .film-overlay[data-scene="4"] .film-title{color:#b87b00}
 .film-overlay[data-scene="5"] .film-title{color:var(--ivory)}
 .film-overlay[data-scene="5"] .film-description{color:#3b1d11;text-shadow:0 1px 8px rgba(255,247,225,.65)}
@@ -175,3 +175,6 @@ footer{background:var(--ink)}
 .site-header.on-visit .chapter-nav{color:var(--ivory);mix-blend-mode:normal}
 .site-header.on-visit .chapter-nav a{opacity:.9}
 .site-header.on-visit .chapter-nav a[aria-current=true],.site-header.on-visit .chapter-nav a:hover{opacity:1}
+
+/* Bring the same edge shade onto the transition before the full-screen cut. */
+.noodle-media::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:var(--noodle-shade,0);background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%,transparent 70%,rgba(0,0,0,.5))}
