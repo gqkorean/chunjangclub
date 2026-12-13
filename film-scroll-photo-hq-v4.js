@@ -3,7 +3,20 @@
   (matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0||new URLSearchParams(location.search).get('qa-mobile')==='1');
  if(!phone||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.gsap||!window.ScrollTrigger||!HTMLImageElement.prototype.decode)return;
  const sizes={'01':192,'02':190,'03':190,'04':190,'05':190,'06':190,'08':190};
- const views=new Map(), detail=new Map(), failures=new Map();
+ const views=new Map(), detail=new Map(), failures=new Map(), sheetUse=new WeakMap();
+ let sheetClock=0;
+ function touchSheet(img){sheetUse.set(img,++sheetClock)}
+ function trimSheets(){
+  while(detail.size>32){
+   let oldest=null,oldestUse=Infinity;
+   for(const img of detail.values()){
+    const last=sheetUse.get(img)||0;
+    if(last<oldestUse){oldest=img;oldestUse=last;}
+   }
+   if(!oldest)break;
+   for(const [key,img] of detail)if(img===oldest)detail.delete(key);
+  }
+ }
  const tailCount=document.documentElement.dataset.tailFrames==='20'?20:16; const tailMs=tailCount===20?420:350; let clock=0, frameReq=0, gesture=0, dragStart=null, trailing=null;
  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  const code=v=>v?.dataset.src?.match(/\/(\d\d)-/)?.[1];
@@ -55,7 +68,7 @@
    v.ctx.drawImage(src,sx+(sw-cw)/2,sy+(sh-ch)/2,cw,ch,0,0,ow,oh);
    c.dataset.frame=String(index);c.dataset.quality='detail';v.key=key;
   }
-  const cacheKey=v.k+':'+index;detail.delete(cacheKey);detail.set(cacheKey,src);
+  const cacheKey=v.k+':'+index;detail.delete(cacheKey);detail.set(cacheKey,src);touchSheet(src);
   c.style.display='block';v.video.style.visibility='hidden';
   if(v.k==='08'&&v.video.dataset.endFrame&&wanted>=v.end&&index>=v.end-1&&direction>0)window.filmMixFrameDone?.(c,v.end);
  }
@@ -75,10 +88,7 @@
    if(job.canceled)return;
    failures.delete(key);
    for(let frame=sheet*16;frame<Math.min(sizes[v.k],sheet*16+16);frame++)detail.set(v.k+':'+frame,img);
-   while(detail.size>32){
-    const oldest=detail.values().next().value;
-    for(const [cachedKey,cachedImage] of detail)if(cachedImage===oldest)detail.delete(cachedKey);
-   }
+   touchSheet(img);trimSheets();
   },()=>{if(!job.canceled)failures.set(key,performance.now()+4000);}).finally(()=>{
    if(inflight.get(key)===job)inflight.delete(key);
    refresh();
