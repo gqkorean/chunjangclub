@@ -7,9 +7,8 @@
  let sheetClock=0;
  function touchSheet(img){sheetUse.set(img,++sheetClock)}
  function trimSheets(){
-  // Keep three decoded sheets so the current, preceding and approaching
-  // frames can coexist during a swipe without repeatedly decoding a sheet.
-  while(detail.size>48){
+  // Limit decoded sheets to reduce memory pressure on mobile devices.
+  while(detail.size>32){
    let oldest=null,oldestUse=Infinity;
    for(const img of detail.values()){
     const last=sheetUse.get(img)||0;
