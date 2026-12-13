@@ -19,7 +19,7 @@
    for(const [key,img] of detail)if(img===oldest)detail.delete(key);
   }
  }
- const tailCount=document.documentElement.dataset.tailFrames==='20'?20:16; const tailMs=tailCount===20?360:300; let clock=0, frameReq=0, gesture=0, dragStart=null, trailing=null;
+ const tailCount=document.documentElement.dataset.tailFrames==='20'?20:16; const tailMs=tailCount===20?420:350; let clock=0, frameReq=0, gesture=0, dragStart=null, trailing=null;
  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  const code=v=>v?.dataset.src?.match(/\/(\d\d)-/)?.[1];
  const exactPath=(k,i)=>'assets/film/all-photo-hq/'+k+'/'+String(i).padStart(3,'0')+'.webp';

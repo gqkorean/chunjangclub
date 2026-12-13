@@ -169,8 +169,8 @@
   gsap.registerPlugin(ScrollTrigger);
   // Base phone timing on the stable stage height, not the changing address bar height.
   // Leave native scrolling alone; give each film scene more distance and easing.
-  const scrollDistance=()=>Math.round(totalDistance*(touchFilm?1.85*Math.max(960,stage.clientHeight*1.28):innerHeight));
-  const playhead={progress:0};const timeline=gsap.to(playhead,{progress:1,ease:'none',onUpdate:()=>update(playhead.progress),scrollTrigger:{trigger:stage,start:'top top',end:()=>'+='+scrollDistance(),pin:true,scrub:window.filmDirectTouch ? true : touchFilm ? .14 : .5,invalidateOnRefresh:true}});
+  const scrollDistance=()=>Math.round(totalDistance*(touchFilm?2*Math.max(960,stage.clientHeight*1.28):innerHeight));
+  const playhead={progress:0};const timeline=gsap.to(playhead,{progress:1,ease:'none',onUpdate:()=>update(playhead.progress),scrollTrigger:{trigger:stage,start:'top top',end:()=>'+='+scrollDistance(),pin:true,scrub:window.filmDirectTouch ? true : touchFilm ? .14 : .7,invalidateOnRefresh:true}});
   if(isIntro){
    const absolute=d=>{const t=timeline.scrollTrigger;return t.start+(t.end-t.start)*d/totalDistance;};
    const sauceEnd=introDistance+sceneDurations[0]+sceneDurations[1]+sceneDurations[2];
