@@ -52,7 +52,7 @@ html{scroll-behavior:auto}body{background:var(--ivory);color:var(--ink)}
 .site-header.on-beige{color:var(--ink)}
 .site-header.on-beige .site-logo img{filter:none}
 .film-hint,.film-counter,.ingredient-hint{display:none}
-.ingredient-rotating{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(max(18.5vw,32.8vh) at 50% 49.5%);transform-origin:50% 49.5%;animation:bowl-turn 110s linear infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3));pointer-events:none}
+.ingredient-rotating{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:circle(max(18.5vw,32.8vh) at 50% 49.5%);transform-origin:50% 49.5%;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3));pointer-events:none}
 @keyframes bowl-turn{to{transform:rotate(360deg)}}
 .final-transition{background:var(--ink) url('assets/ingredient-topview.png') center/cover no-repeat}
 .menu-carousel{padding:10px 0 30px;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}

@@ -69,7 +69,7 @@
   const weights=compact?[.77,.92,.68,.96*eggTravel,.64]:[1,1,1,eggTravel,1];
   const noodleLength=155;
   const sceneDurations=[.72*clipTime,noodleLength/63,.76*clipTime*(97/143), .82*clipTime*(142/154)*.90,clipTime*(136/188)].map((d,i)=>d*weights[i]);
-  if(desktopCuts){sceneDurations[2]*=1+cutExtension;sceneDurations[3]*=1+cutExtension;}
+  if(desktopCuts){sceneDurations[1]*=1.3;sceneDurations[2]*=1+cutExtension;sceneDurations[3]*=1+cutExtension;}
   const noodleSpan=(.24*clipTime)/(.78*(noodleLength/63));
   const plateClipEnd=introDistance+sceneDurations.reduce((a,b)=>a+b,0),plateSlideLength=.095;
   const plateReady=plateClipEnd-sceneDurations[4]*(3/136),filmEnd=plateClipEnd+plateSlideLength,ingredientDistance=compact?4.45:8.5;
@@ -88,6 +88,8 @@
   let previousDistance=null,previousScene=-1,lastFlash=-Infinity,desktopMixForward=-Infinity;
   const logoStart=.90;
   function update(p){lastProgress=p;const n=layers.length,distance=Math.max(0,Math.min(totalDistance-.00001,p*totalDistance));let i,part,transitionProgress=-1,finalProgress=-1,ingredientProgress=-1,plateSlide=0;if(isIntro&&integrated&&distance>=mixStart){i=6;part=Math.min(1,(distance-mixStart)/finishDuration)}else if(isIntro&&distance>=filmEnd){i=5;part=1;plateSlide=1;ingredientProgress=(distance-filmEnd)/ingredientDistance}else if(isIntro&&distance>=plateClipEnd){i=5;part=1;plateSlide=(distance-plateClipEnd)/plateSlideLength;ingredientProgress=0}else if(isIntro&&distance<introDistance){i=0;part=Math.min(1,distance/(entrance+.395*wokTransitionDistance));if(distance>=entrance)transitionProgress=Math.min(1,(distance-entrance)/wokTransitionDistance)}else if(isFinal&&distance<finalDistance){i=0;part=0;finalProgress=distance/finalDistance}else{if(isIntro){let remaining=distance-introDistance;i=1;while(i<Math.min(n-1,5)&&remaining>=sceneDurations[i-1]){remaining-=sceneDurations[i-1];i++}part=Math.min(1,remaining/sceneDurations[i-1])}else{const scaled=(distance-finalDistance)/(isFinal?finishDuration:3.5);i=Math.min(n-1,Math.floor(scaled));part=scaled-i}}if(i!==active){active=i;heading.textContent=titles[i];description.textContent=subtitles[i];kicker.textContent=i+startNumber===0?'WELCOME TO CHUNJANG CLUB':isFinal?'':'A BOWL IN THE MAKING';number.textContent=String(i+startNumber+1).padStart(2,'0');}
+   // Begin loading desktop noodle frames while the wok transition is visible.
+   if(desktopCuts&&isIntro&&transitionProgress>=0){const noodle=videos[2],seq=sequences.get(noodle);if(seq&&!seq.frames.size)seek(noodle,0);}
    if(compact&&isIntro&&(i===1||i===2))window.filmPhotos.prime(videos[3]);
    if(allowMedia&&part>=.4&&videos[i+1]){
     const next=videos[i+1],seq=sequences.get(next);

@@ -156,7 +156,8 @@
    v.motionTime=now;
   }
   v.wanted=target;v.priority=++clock;
-  paint(v);refresh();
+  // Coalesce scroll updates into one animation-frame paint.
+  refresh();
   return true;
  }
  function primary(){
