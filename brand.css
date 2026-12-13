@@ -159,8 +159,8 @@ footer{background:var(--ink)}
 
 /* Closing scene: supplied bowl and chopsticks over the wood background. */
 .visit{background-image:url('assets/ending-chopsticks.png'),url('assets/ending-wood.png');background-position:calc(50% + min(43vw,52vh)) center,center;background-size:auto min(75%,65vw),cover;background-repeat:no-repeat,no-repeat}
-.film-overlay[data-scene="5"] .film-title,.film-overlay[data-scene="5"] .film-description{color:#3b1d11}
-.film-overlay[data-scene="5"] .film-description{text-shadow:none}
+.film-overlay[data-scene="5"] .film-title,.film-overlay[data-scene="5"] .film-description{color:var(--ivory);text-shadow:0 2px 12px rgba(0,0,0,.72)}
+.film-overlay[data-scene="5"] .film-description{text-shadow:0 2px 12px rgba(0,0,0,.72)}
 
 /* The bowl and its letter mask share the same 1447 × 1087 coordinate space. */
 .visit{position:relative;overflow:hidden}

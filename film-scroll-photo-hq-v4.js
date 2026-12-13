@@ -87,7 +87,10 @@
    const related=active.some(v=>v.k===j.v.k&&Math.abs(v.wanted-j.i)<30);
    const obsolete=j.kind==='next'?main.k!==j.v.from&&main.k!==j.v.k:
     !related || (j.kind==='near'&&moving&&((j.i-main.wanted)*dir< -3)&&now-j.t>95);
-   if(obsolete&&(j.kind!=='exact'||now-j.t>115)){
+   // Keep same-scene exact requests alive on slower connections so they can
+   // populate the cache instead of being repeatedly restarted mid-download.
+   const sameScene=active.some(v=>v.k===j.v.k);
+   if(obsolete&&(j.kind!=='exact'||!sameScene||now-j.t>600)){
     j.canceled=true;inflight.delete(key);j.img.removeAttribute('src');
    }
   }
@@ -104,11 +107,11 @@
     requestFrame(main,main.wanted+d*dir,'near');
    }
   }
-  // Give only spare capacity to the next shot, once close to the cut.
+  // Use spare capacity to prepare the next shot before a fast swipe reaches it.
   if(inflight.size>=2||!detail.has(main.k+':'+main.wanted))return;
   const order=['01','02','03','04','05','06','08'], p=order.indexOf(main.k);
   const neighbor=order[p+dir];
-  if(!neighbor||(dir>0?main.end-main.wanted:main.wanted-posterFrame(main.video))>32)return;
+  if(!neighbor||(dir>0?main.end-main.wanted:main.wanted-posterFrame(main.video))>80)return;
   const video=[...document.querySelectorAll('.film-layer video')].find(v=>code(v)===neighbor);
   if(!video)return;
   const end=Math.min(sizes[neighbor]-2,Number(video.dataset.endFrame)||sizes[neighbor]-2);
