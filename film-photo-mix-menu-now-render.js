@@ -64,9 +64,31 @@
   const stage=shell.querySelector('.film-stage'),layers=[...shell.querySelectorAll('.film-layer')],videos=layers.map(x=>x.querySelector('video')),heading=stage.querySelector('.film-title'),kicker=stage.querySelector('.film-kicker'),description=stage.querySelector('.film-description'),number=stage.querySelector('.film-number');
   const titles=JSON.parse(shell.dataset.titles),subtitles=JSON.parse(shell.dataset.subtitles),startNumber=Number(shell.dataset.start||0);let active=-1,drag=null,lastProgress=0,allowMedia=shell.dataset.chapterShell!=='finishing';
   const sequences=new WeakMap();
-  videos.forEach(v=>{v.pause();if(v.dataset.sequence&&!window.filmPhotos?.handles(v)){const image=document.createElement('img');image.className='film-sequence';image.alt='';image.setAttribute('aria-hidden','true');v.parentElement.setAttribute('role','img');v.parentElement.setAttribute('aria-label',v.getAttribute('aria-label'));v.parentElement.appendChild(image);v.style.display='none';sequences.set(v,{image,base:v.dataset.sequence,frames:new Map(),wanted:0,pending:0});}else v.addEventListener('loadedmetadata',()=>{if(v.dataset.target!==undefined)seek(v,Number(v.dataset.target))})});
-  function fillSequence(s){for(const [i,item] of s.frames)if(Math.abs(i-s.wanted)>32&&item.complete)s.frames.delete(i);while(s.pending<4){let next=-1;for(let d=0;d<=32&&next<0;d++)for(const i of d?[s.wanted+d,s.wanted-d]:[s.wanted])if(i>=0&&i<190&&!s.frames.has(i)){next=i;break}if(next<0)break;const i=next,img=new Image();s.frames.set(i,img);s.pending++;img.onload=()=>{s.pending--;if(s.wanted===i)s.image.src=img.src;fillSequence(s)};img.onerror=()=>{s.pending--;s.frames.delete(i)};img.src=s.base+String(i).padStart(3,'0')+'.webp'}}
-  function seek(video,fraction){if(!allowMedia)return;if(window.filmPhotos?.show(video,fraction))return;const sequence=sequences.get(video);if(sequence){sequence.wanted=Math.max(0,Math.min(189,Math.round(fraction*(Number(video.dataset.endFrame)||189))));const frame=sequence.frames.get(sequence.wanted);if(frame&&frame.complete&&frame.naturalWidth)sequence.image.src=frame.src;fillSequence(sequence);return}video.dataset.target=fraction;loadFilmMedia(video);if(!Number.isFinite(video.duration))return;const {start,end}=filmVideoBounds(video,video.duration);
+  videos.forEach(v=>{v.pause();if(v.dataset.sequence&&!window.filmPhotos?.handles(v)){const image=document.createElement('img');image.className='film-sequence';image.alt='';image.setAttribute('aria-hidden','true');v.parentElement.setAttribute('role','img');v.parentElement.setAttribute('aria-label',v.getAttribute('aria-label'));v.parentElement.appendChild(image);v.style.display='none';sequences.set(v,{image,base:v.dataset.sequence,frames:new Map(),wanted:0,direction:1,pending:0});}else v.addEventListener('loadedmetadata',()=>{if(v.dataset.target!==undefined)seek(v,Number(v.dataset.target))})});
+  function paintSequence(s){
+   let best=-1,distance=Infinity;
+   for(const [i,img] of s.frames){
+    if(!img.complete||!img.naturalWidth||Math.abs(i-s.wanted)>32)continue;
+    if(s.shown!==undefined&&(i-s.shown)*s.direction<0)continue;
+    if((i-s.wanted)*s.direction>0)continue;
+    const gap=Math.abs(i-s.wanted);
+    if(gap<distance){best=i;distance=gap;}
+   }
+   if(best>=0&&best!==s.shown){s.image.src=s.frames.get(best).src;s.shown=best;}
+  }
+  function fillSequence(s){
+   for(const [i,item] of s.frames)if(Math.abs(i-s.wanted)>32&&item.complete)s.frames.delete(i);
+   while(s.pending<4){
+    let next=-1;
+    for(let d=0;d<=32&&next<0;d++)for(const i of d?[s.wanted+d*s.direction,s.wanted-d*s.direction]:[s.wanted])if(i>=0&&i<190&&!s.frames.has(i)){next=i;break;}
+    if(next<0)break;
+    const i=next,img=new Image();s.frames.set(i,img);s.pending++;
+    img.onload=()=>{s.pending--;paintSequence(s);fillSequence(s)};
+    img.onerror=()=>{s.pending--;s.frames.delete(i);fillSequence(s)};
+    img.src=s.base+String(i).padStart(3,'0')+'.webp';
+   }
+  }
+  function seek(video,fraction){if(!allowMedia)return;if(window.filmPhotos?.show(video,fraction))return;const sequence=sequences.get(video);if(sequence){const wanted=Math.max(0,Math.min(189,Math.round(fraction*(Number(video.dataset.endFrame)||189))));if(wanted!==sequence.wanted)sequence.direction=wanted>sequence.wanted?1:-1;sequence.wanted=wanted;paintSequence(sequence);fillSequence(sequence);return}video.dataset.target=fraction;loadFilmMedia(video);if(!Number.isFinite(video.duration))return;const {start,end}=filmVideoBounds(video,video.duration);
    const time=Math.max(start,Math.min(end,start+fraction*(end-start)));window.setFilmVideoTime(video,time)}
   const isIntro=shell.dataset.chapterShell==='entrance',isFinal=shell.dataset.chapterShell==='finishing';
   const entrance=1.75*(compact?.67:1),clipTime=7.86*24/63;
