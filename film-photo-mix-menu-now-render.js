@@ -105,7 +105,7 @@
   const introDistance=entrance+wokTransitionDistance,finalDistance=0,finishDuration=clipTime*((169-38)/(188-38));
   const eggTravel=5/7;
   const weights=compact?[.77,.92,.68,.96*eggTravel,.64]:[1,1,1,eggTravel,1];
-  const noodleLength=155,noodleIntroExtra=16,eggLength=134,eggIntroExtra=16;
+  const noodleLength=139,noodleIntroExtra=16,eggLength=134,eggIntroExtra=16;
   const sceneDurations=[.72*clipTime,noodleLength/63,.76*clipTime*(97/143), .82*clipTime*(142/154)*.90,clipTime*(136/188)].map((d,i)=>d*weights[i]);
   // Give the first part of the noodle scene 16 frames of extra scroll distance.
   sceneDurations[1]*=(noodleLength+noodleIntroExtra)/noodleLength;

@@ -27,7 +27,7 @@
  function prime(video){
   const k=code(video);
   if(!sizes[k])return false;
-  if(!video.dataset.photoPoster){video.dataset.photoPoster='1';video.poster=exactPath(k,posterFrame(video));if(k==='03')requestFrame({k,end:155,from:'02'},0,'next');}
+  if(!video.dataset.photoPoster){video.dataset.photoPoster='1';video.poster=exactPath(k,posterFrame(video));if(k==='03')requestFrame({k,end:139,from:'02'},0,'next');}
   return true;
  }
  function visible(){
