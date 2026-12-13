@@ -105,12 +105,12 @@
   const introDistance=entrance+wokTransitionDistance,finalDistance=0,finishDuration=clipTime*((169-38)/(188-38));
   const eggTravel=5/7;
   const weights=compact?[.77,.92,.68,.96*eggTravel,.64]:[1,1,1,eggTravel,1];
-  const noodleLength=139,noodleIntroExtra=16,eggLength=134,eggIntroExtra=16;
+  const noodleLength=139,noodleIntroExtra=16,eggLength=128,eggIntroExtra=16;
   const sceneDurations=[.72*clipTime,noodleLength/63,.76*clipTime*(97/143), .82*clipTime*(142/154)*.90,clipTime*(136/188)].map((d,i)=>d*weights[i]);
   // Give the first part of the noodle scene 16 frames of extra scroll distance.
   sceneDurations[1]*=(noodleLength+noodleIntroExtra)/noodleLength;
   // Extend the egg scene in proportion to its extra ending frames.
-  sceneDurations[3]*=134/118;
+  sceneDurations[3]*=eggLength/118;
   sceneDurations[3]*=(eggLength+eggIntroExtra)/eggLength;
   if(desktopCuts){sceneDurations[1]*=1.3;sceneDurations[2]*=1+cutExtension;sceneDurations[3]*=1+cutExtension;}
   const noodleSpan=(.24*clipTime)/(.78*(noodleLength/63));
@@ -131,7 +131,7 @@
    return p;
   }
   function eggFrame(p){
-   const intro=.25,split=(eggLength*intro+eggIntroExtra)/(eggLength+eggIntroExtra);
+   const intro=33.5/eggLength,split=(eggLength*intro+eggIntroExtra)/(eggLength+eggIntroExtra);
    p=p<=split?p*intro/split:intro+(p-split)*(1-intro)/(1-split);
    return compact?(p<.55?.38*p/.55:.38+.62*(p-.55)/.45):p;
   }
