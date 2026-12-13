@@ -71,7 +71,7 @@
   img.decode().then(()=>{
    if(job.canceled)return;
    failures.delete(key);detail.set(key,img);
-   while(detail.size>48)detail.delete(detail.keys().next().value);
+   while(detail.size>32)detail.delete(detail.keys().next().value);
   },()=>{if(!job.canceled)failures.set(key,performance.now()+4000);}).finally(()=>{
    if(inflight.get(key)===job)inflight.delete(key);
    refresh();

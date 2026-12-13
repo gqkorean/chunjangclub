@@ -46,10 +46,7 @@
  window.loadFilmMedia=loadFilmMedia;
  const seekStates=new WeakMap();
  window.setFilmVideoTime=(video,time)=>{
-  if(document.documentElement.dataset.filmTrial!=='smooth'){
-   if(Math.abs(video.currentTime-time)>.01){try{video.currentTime=time}catch{}}
-   return;
-  }
+  // Coalesce rapid scroll updates while the browser decodes the current seek.
   let state=seekStates.get(video);
   if(!state){
    state={target:time};
