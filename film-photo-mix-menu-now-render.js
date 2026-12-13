@@ -105,8 +105,10 @@
   const introDistance=entrance+wokTransitionDistance,finalDistance=0,finishDuration=clipTime*((169-38)/(188-38));
   const eggTravel=5/7;
   const weights=compact?[.77,.92,.68,.96*eggTravel,.64]:[1,1,1,eggTravel,1];
-  const noodleLength=155;
+  const noodleLength=155,noodleIntroExtra=16;
   const sceneDurations=[.72*clipTime,noodleLength/63,.76*clipTime*(97/143), .82*clipTime*(142/154)*.90,clipTime*(136/188)].map((d,i)=>d*weights[i]);
+  // Give the first part of the noodle scene 16 frames of extra scroll distance.
+  sceneDurations[1]*=(noodleLength+noodleIntroExtra)/noodleLength;
   // Extend the egg scene in proportion to its extra ending frames.
   sceneDurations[3]*=134/118;
   if(desktopCuts){sceneDurations[1]*=1.3;sceneDurations[2]*=1+cutExtension;sceneDurations[3]*=1+cutExtension;}
@@ -118,6 +120,8 @@
   if(isIntro)window.filmChapterOffsets={total:totalDistance,wok:entrance+wokTransitionDistance*.3,noodles:introDistance+sceneDurations[0],bowl:filmEnd};
   // Spend more of the drag on the section where the noodles move most.
   function noodleFrame(p){
+   const intro=.25,split=(noodleLength*intro+noodleIntroExtra)/(noodleLength+noodleIntroExtra);
+   p=p<=split?p*intro/split:intro+(p-split)*(1-intro)/(1-split);
    if(!compact||p>=.61)return p;
    const points=[[0,0],[.15,.16],[.38,.31],[.61,.61]];
    for(let i=1;i<points.length;i++)if(p<=points[i][0]){

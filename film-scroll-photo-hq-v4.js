@@ -49,7 +49,7 @@
   const key=[index,ow,oh].join(':');
   if(v.key!==key){
    if(c.width!==ow)c.width=ow;if(c.height!==oh)c.height=oh;
-   const atlas=v.k==='03',sw=src.naturalWidth/(atlas?4:1),sh=src.naturalHeight/(atlas?4:1),cell=index%16;
+   const atlas=true,sw=src.naturalWidth/4,sh=src.naturalHeight/4,cell=index%16;
    const ratio=Math.max(ow/sw,oh/sh),cw=ow/ratio,ch=oh/ratio;
    const sx=atlas?(cell%4)*sw:0,sy=atlas?Math.floor(cell/4)*sh:0;
    v.ctx.drawImage(src,sx+(sw-cw)/2,sy+(sh-ch)/2,cw,ch,0,0,ow,oh);
@@ -62,19 +62,19 @@
  const inflight=new Map();
  function requestFrame(v,i,kind){
   if(i<0||i>v.end||inflight.size>=3)return;
-  const frameKey=v.k+':'+i,sheet=v.k==='03'?Math.floor(i/16):null;
-  const key=sheet===null?frameKey:v.k+':sheet:'+sheet;
+  const frameKey=v.k+':'+i,sheet=Math.floor(i/16);
+  const key=v.k+':sheet:'+sheet;
   if(detail.has(frameKey)||inflight.has(key)||(failures.get(key)||0)>performance.now())return;
   const img=new Image(), job={v,i,kind,img,t:performance.now(),canceled:false};
   inflight.set(key,job);
   img.decoding='async';
   img.fetchPriority=kind==='exact'?'high':kind==='lead'?'auto':'low';
-  img.src=sheet===null?exactPath(v.k,i):'assets/film/noodle-atlas/mobile/'+String(sheet+1).padStart(2,'0')+'.webp';
+  const atlasBase=v.k==='03'?'assets/film/noodle-atlas/mobile/':'assets/film/mobile-atlas/'+v.k+'/';
+  img.src=atlasBase+String(sheet+1).padStart(2,'0')+'.webp';
   img.decode().then(()=>{
    if(job.canceled)return;
    failures.delete(key);
-   if(sheet===null)detail.set(frameKey,img);
-   else for(let frame=sheet*16;frame<Math.min(190,sheet*16+16);frame++)detail.set(v.k+':'+frame,img);
+   for(let frame=sheet*16;frame<Math.min(sizes[v.k],sheet*16+16);frame++)detail.set(v.k+':'+frame,img);
    while(detail.size>32){
     const oldest=detail.values().next().value;
     for(const [cachedKey,cachedImage] of detail)if(cachedImage===oldest)detail.delete(cachedKey);
